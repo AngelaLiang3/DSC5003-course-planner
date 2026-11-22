@@ -71,5 +71,7 @@ test(e2e): 增加 P02 冲突方案用例
 
 ## 7. 集成测试约定
 
-- `tests/` 下的端到端用例以成员5 的 8 个模拟方案为固定测试集（P01 基准、P02 冲突、P03 先修、P04 学分、P05 学分去重、P06 无 Meeting、P07/P08 方案对比）。
+- 测试基线有两套，缺一不可：
+  1. **成员1 官方验收 SQL**：`database/DSC5003_CS6290_backend_acceptance.sql`（6 项只读测试，Schema 或视图变更后必跑）；
+  2. **成员5 模拟方案集**：8 个固定场景（P01 基准、P02 冲突、P03 先修、P04 学分、P05 学分去重、P06 无 Meeting、P07/P08 方案对比），用 `database/queries/run_validation.py` 一键回归。
 - 每次 `develop → main` 合并前，成员6 跑全量用例并在 PR 中贴出结果。

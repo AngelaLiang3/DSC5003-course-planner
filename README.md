@@ -32,7 +32,10 @@ python generate_mock_data.py     # 生成 DSC5003_Project_SemA_SemB_mock.db
 
 ## 关键文档
 
-- 数据库 Schema 与接口约定：`docs/backend_sections_contract_v0.md`
+- 数据库 Schema 建表脚本：`database/DSC5003_schema.sql`
+- 后端验收 SQL（成员1 官方）：`database/DSC5003_CS6290_backend_acceptance.sql`
+- 枚举与约束速查表：`docs/DSC5003_constraints_cheatsheet.md`
+- 接口约定：`docs/DSC5003_backend_sections_contract_v0.md`
 - ER 图：`docs/erd/`
 - **分支管理与协作规范：`docs/BRANCHING.md`（提交代码前必读）**
 - 模拟测试数据说明：`database/mock/README.md`
