@@ -6,7 +6,9 @@
 
 > **处理进度（2026-11-22 成员6 代办）**：A2 的 schema.sql 已导出补交（经内存重建验证：17 表 / 7 索引 / 3 视图）；A3 重复文档已删除（保留规范命名版本）；B1 速查表已生成草稿 `DSC5003_constraints_cheatsheet.md`，待成员一确认后合并进 v0.2。
 >
-> **A1 已修复（2026-11-22，经组内确认）**：统一取值为 `'MSDS1'`，`section_program_access.program_code` 已补外键 `REFERENCES program(program_code) ON DELETE CASCADE`。回归验证：access 表 43 行不变、与 program 表 JOIN 由 0 行恢复为 43 行、三个视图行数与改前一致（50/24/26）。改前备份：`DSC5003_Project_SemA_SemB_backup_20261122_preA1fix.db`。**注意**：修复时因视图依赖需"先删视图→重建表→重建视图"，补丁已按此顺序执行。
+> **A1 已修复（2026-11-22，经组内确认）**：统一取值为 `'MSDS1'`，`section_program_access.program_code` 已补外键 `REFERENCES program(program_code)`。回归验证：access 表 43 行不变、与 program 表 JOIN 由 0 行恢复为 43 行、三个视图行数与改前一致（50/24/26）。
+>
+> **基线已收口（2026-11-22）**：成员一随后交付了自己的修复版（萤火版）与验收 SQL。两版数据逐行比对完全一致，唯一差异为外键行为（代办版 CASCADE / 萤火版 RESTRICT，后者更稳妥）。**现以萤火版为唯一基线**（已转正为标准文件名 `DSC5003_Project_SemA_SemB.db`），mock 库已基于其重建，8 方案校验全量回归通过。A2 的验收 SQL `DSC5003_CS6290_backend_acceptance.sql` 已随萤火版交付并实测通过（6 个测试全绿，已归档 `database/`）；DBML 源文件仍待成员一补交。
 
 ---
 
