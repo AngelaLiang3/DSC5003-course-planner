@@ -1,0 +1,23 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# ---------- Node / 前端 ----------
+node_modules/
+dist/
+*.local
+
+# ---------- 数据库 ----------
+# 基线库纳入版本管理（小体积快照，团队共用）；
+# mock 库由脚本本地生成，不提交
+*_mock.db
+
+# ---------- 系统 / 编辑器 ----------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
