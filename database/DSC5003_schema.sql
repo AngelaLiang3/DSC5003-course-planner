@@ -1,5 +1,5 @@
 -- DSC5003 数据库 Schema 建表脚本
--- 由 DSC5003_Project_SemA_SemB.db 导出（sqlite_master），2026-11-22
+-- 由 DSC5003_Project_SemA_SemB.db 导出（sqlite_master），2026-11-22 已含 A1 修复
 -- 用法：sqlite3 newdb.db < DSC5003_schema.sql
 
 PRAGMA foreign_keys = ON;
@@ -170,11 +170,11 @@ CREATE TABLE "section_aims_detail" (
     accessed_on TEXT NOT NULL
 );
 
-CREATE TABLE section_program_access (
-    section_id INTEGER NOT NULL REFERENCES section(section_id) ON DELETE CASCADE,
-    program_code TEXT NOT NULL,
-    access_status TEXT NOT NULL CHECK(access_status IN ('eligible', 'approval_required')),
-    notes TEXT,
+CREATE TABLE "section_program_access" (
+    section_id    INTEGER NOT NULL REFERENCES section(section_id) ON DELETE CASCADE,
+    program_code  TEXT    NOT NULL REFERENCES program(program_code) ON DELETE CASCADE,
+    access_status TEXT    NOT NULL CHECK(access_status IN ('eligible', 'approval_required')),
+    notes         TEXT,
     PRIMARY KEY (section_id, program_code)
 );
 

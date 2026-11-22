@@ -48,5 +48,5 @@
 
 ## 已知待修复项（见评审意见）
 
-- ⚠️ `section_program_access.program_code` 取值 `'MSDS1'` 与 `program.program_code` 取值 `'MSDS-2026/27'` 不一致，且该列无外键（评审意见 A1，待成员一修复）。
+- ~~`section_program_access.program_code` 取值不一致 + 缺外键~~ **已修复（2026-11-22）**：统一为 `'MSDS1'`，外键已补，JOIN 回归验证 43 行全通。
 - ⚠️ `meeting` 表无防重唯一约束，双教室课程（同一时间两条 location 不同的记录）与意外重复无法区分（评审意见 C3）。

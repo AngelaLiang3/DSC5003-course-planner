@@ -4,7 +4,9 @@
 评审人：成员6（QA & DevOps） · 2026-11-22
 总体评价：Schema 设计扎实（17 表、外键、CHECK 约束、索引策略齐备），接口约定的边界注意事项（双教室、WEB 标志、学分去重）写得非常专业。以下问题按严重程度分级，A 类建议尽快修复。
 
-> **处理进度（2026-11-22 成员6 代办）**：A2 的 schema.sql 已导出补交（经内存重建验证：17 表 / 7 索引 / 3 视图）；A3 重复文档已删除（保留规范命名版本）；B1 速查表已生成草稿 `DSC5003_constraints_cheatsheet.md`，待成员一确认后合并进 v0.2。**A1（program_code 不一致）需成员一决策取值，未动。**
+> **处理进度（2026-11-22 成员6 代办）**：A2 的 schema.sql 已导出补交（经内存重建验证：17 表 / 7 索引 / 3 视图）；A3 重复文档已删除（保留规范命名版本）；B1 速查表已生成草稿 `DSC5003_constraints_cheatsheet.md`，待成员一确认后合并进 v0.2。
+>
+> **A1 已修复（2026-11-22，经组内确认）**：统一取值为 `'MSDS1'`，`section_program_access.program_code` 已补外键 `REFERENCES program(program_code) ON DELETE CASCADE`。回归验证：access 表 43 行不变、与 program 表 JOIN 由 0 行恢复为 43 行、三个视图行数与改前一致（50/24/26）。改前备份：`DSC5003_Project_SemA_SemB_backup_20261122_preA1fix.db`。**注意**：修复时因视图依赖需"先删视图→重建表→重建视图"，补丁已按此顺序执行。
 
 ---
 
