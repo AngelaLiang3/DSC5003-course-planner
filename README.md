@@ -32,6 +32,7 @@ python generate_mock_data.py     # 生成 DSC5003_Project_SemA_SemB_mock.db
 
 ## 关键文档
 
+- **GitHub Desktop 上手指南：`docs/GITHUB_GUIDE.md`（第一次提交代码前必读）**
 - 数据库 Schema 建表脚本：`database/DSC5003_schema.sql`
 - 后端验收 SQL（成员1 官方）：`database/DSC5003_CS6290_backend_acceptance.sql`
 - 枚举与约束速查表：`docs/DSC5003_constraints_cheatsheet.md`
