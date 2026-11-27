@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DSC5003 选课规划</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top"><div class="brand"><span class="mark" aria-hidden="true">▦</span> DSC5003 <span>选课规划</span></div><button id="identity" type="button">登录演示账号</button></header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">CityUHK · MSc Data Science</p><h1>规划你的学期</h1><p>查看可选班次，核对上课时间，把方案带进日历。</p></div>
+      <div class="scope"><label>专业<select id="program"></select></label><label>学期<select id="term"></select></label></div>
+    </section>
+    <p id="status" role="status" hidden></p>
+    <div class="workspace">
+      <section class="panel catalog">
+        <div class="panel-head"><h2>浏览课程</h2><span id="course-count"></span></div>
+        <label class="search">搜索课程<input id="search" type="search" placeholder="课程编号或名称"></label>
+        <div class="filters">
+          <label>类别<select id="category"><option value="">全部</option><option value="core">核心课</option><option value="elective">选修课</option><option value="other">其他</option></select></label>
+          <label>目录学分<select id="credits"><option value="">全部</option></select></label>
+          <label>上课日<select id="day"><option value="">全部</option></select></label>
+        </div>
+        <div id="courses" class="courses"></div>
+      </section>
+      <section class="panel plan">
+        <div class="panel-head"><h2>我的方案</h2><button id="new-plan" type="button">新建</button></div>
+        <div class="plan-form">
+          <label>已保存方案<select id="saved"><option value="">当前草稿</option></select></label>
+          <label>方案名称<input id="name" maxlength="120" value="我的选课方案"></label>
+        </div>
+        <div class="actions"><button class="primary" id="save" type="button">保存方案</button><button id="copy" type="button" disabled>另存副本</button><a id="export" class="button" hidden>导出 ICS</a></div>
+        <div id="metrics" class="metrics"></div><p class="muted metric-note">¹ 按学期内有上课记录的星期统计；每日分钟合并重叠时段。</p>
+        <ul id="issues" aria-live="polite"></ul>
+        <div class="panel-head week-head"><h3>每周课表</h3><label>查看日期<input id="week" type="date" min="0001-01-01" max="9999-12-31"></label></div>
+        <div class="week-nav"><button id="prev-week" type="button">上一周</button><button id="next-week" type="button">下一周</button></div>
+        <p id="week-range" class="muted"></p>
+        <div id="schedule" class="schedule" tabindex="0" role="region" aria-label="每周课表，可横向滚动"></div>
+        <h3>班次详情</h3><div id="selection"></div>
+      </section>
+    </div>
+    <section class="panel analysis">
+      <div class="panel-head"><h2>课程供给与时间分布</h2><span id="analysis-scope" aria-live="polite"></span></div>
+      <div class="charts"><div><h3>课程类别（门）</h3><div id="category-chart"></div></div>
+        <div><h3>目录学分分布（门）</h3><div id="credits-chart"></div></div></div>
+      <h3>上课密度（班次／小时）</h3>
+      <p class="muted metric-note">已发布时间段覆盖该小时即计入，每格按班次去重。无固定上课时间的班次只计入课程供给。</p>
+      <div id="heatmap" class="comparison-wrap" tabindex="0" role="region" aria-label="上课密度，可横向滚动"></div>
+    </section>
+    <section class="panel comparison"><div class="panel-head"><h2>方案对比</h2><label>与另一方案比较<select id="compare"><option value="">选择已保存方案</option></select></label></div><div id="comparison"></div></section>
+    <details class="sources"><summary>数据来源与范围</summary><p>AIMS 课表为 2026-11-10 快照。日历按快照日期逐周生成，节假日、补课及最终教室请以学校公告为准。</p><ul id="sources"></ul></details>
+  </main>
+  <dialog id="sign-in">
+    <form id="login-form">
+      <div class="panel-head"><h2>登录演示账号</h2><button id="cancel-login" type="button" aria-label="关闭">×</button></div>
+      <label>用户名<input id="username" autocomplete="username" required maxlength="40"></label>
+      <label>密码<input id="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+      <p id="login-error" role="alert"></p>
+      <button class="primary" type="submit">登录</button>
+    </form>
+  </dialog>
+</body>
+</html>
+

@@ -21,3 +21,6 @@ Thumbs.db
 .idea/
 .vscode/
 *.log
+
+# 本地运行实例（可写库、会话）
+instance/
