@@ -5,5 +5,5 @@
 | ID | 日期 | 模块 | 现象 | 复现步骤 | 预期 | 实际 | 严重度 | 责任人 | 状态 | 修复 commit / 验证 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | ISS-001 | 2026-11-27 | 示例 | 冲突提示未显示日期 | 加入 CS5487 C01 + DSC6015 C01 → validate | 显示周四重叠与日期范围 | （填实际） | P1 | 成员2 | open | |
-| ISS-002 | 2026-11-27 | 后端 | 无方案对比端点，P07/P08 只能脚本侧做集合差异核验 | 查阅 backend/server.py 路由，无 compare 路径 | 若验收要求方案对比，应有 compare API | 仅有 validate，无 compare | P2 | 组内确认 | open | 若确认对比非必需功能可关闭 |
+| ISS-002 | 2026-11-27 | 后端 | 无专用方案对比端点 | 查阅 backend/server.py 路由，无 compare 路径 | 若验收要求方案对比，应有 compare API | 前端 app.js 已用现有 GET /api/plans/{id} 在浏览器侧实现方案对比（指标差值表 + 类别学分/每日时间负担对比图） | P2 | 成员6 | closed | 2026-11-27 核实前端对比功能已存在，无需专用端点，关闭 |
 | ISS-003 | 2026-11-27 | 后端 ICS | calendar() 未写 END:VCALENDAR 收尾，文件不规范，部分日历 App 可能拒收 | 导出任意 plan 的 calendar.ics，查看末尾 | 以 END:VCALENDAR 结束 | 文件止于 END:VEVENT | P1 | 成员6 代修 | fixed | 修复后重导出 P01/P07 校验收尾通过，5 项单测复跑 OK |
