@@ -26,8 +26,11 @@ git clone <repo-url> && cd DSC5003-course-planner
 # 2. 生成本地开发用模拟数据库（不污染基线库）
 cd database/mock
 python generate_mock_data.py     # 生成 DSC5003_Project_SemA_SemB_mock.db
+cd ../..
 
-# 3. 后端 / 前端启动方式待成员2–4 提交后补充
+# 3. 启动第二阶段测试版（成员2/成员5 已交付）
+python -m backend.server --create-user demo   # 首次运行设置至少 8 位演示密码
+python -m backend.server                      # 打开 http://127.0.0.1:8000
 ```
 
 ## 关键文档
@@ -37,6 +40,8 @@ python generate_mock_data.py     # 生成 DSC5003_Project_SemA_SemB_mock.db
 - 后端验收 SQL（成员1 官方）：`database/DSC5003_CS6290_backend_acceptance.sql`
 - 枚举与约束速查表：`docs/DSC5003_constraints_cheatsheet.md`
 - 接口约定：`docs/DSC5003_backend_sections_contract_v0.md`
+- 第二阶段接口：`docs/API.md`
+- 第二阶段手动验收：`docs/STAGE2_HANDOFF.md`
 - ER 图：`docs/erd/`
 - **分支管理与协作规范：`docs/BRANCHING.md`（提交代码前必读）**
 - 模拟测试数据说明：`database/mock/README.md`
