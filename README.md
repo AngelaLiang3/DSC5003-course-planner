@@ -53,6 +53,6 @@ python generate_mock_data.py     # 生成 DSC5003_Project_SemA_SemB_mock.db
 | 成员2 LIANG Fengxiang | 后端 1 | 规则过滤、冲突检测、方案保存 |
 | 成员3 LI Juncheng | 后端 2 | 分析接口、连接池与路由封装 |
 | 成员4 MA Yixiao | 前端 | 页面与交互组件 |
-| 成员5 YE Zicong | 数据分析 | 描述性分析、图表、模拟数据 |
+| LIANG Fengxiang（成员2 兼代成员5） | 数据分析 | 描述性分析、图表、模拟数据 |
 | LIANG Fengxiang（成员2 兼代成员6） | QA & DevOps | 仓库维护、PR Review、集成测试 |
 | 成员7 LIU Ke | PM | 报告、演示视频、进度把控 |
