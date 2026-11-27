@@ -1,6 +1,6 @@
 # 分支管理与协作规范
 
-负责人：LIANG Fengxiang（成员2 兼代 QA & DevOps；原成员6 自 11/27 起失联，职责移交）
+负责人：LIANG Fengxiang（成员6，QA & DevOps）
 版本：v1.0 · 2026-11-22 · 全组成员提交代码前必读
 
 ## 1. 分支模型（简化 Git Flow）

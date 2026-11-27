@@ -1,6 +1,6 @@
 # 模拟测试数据交付（阶段一）
 
-负责人：LIANG Fengxiang（成员2 兼代数据分析；原成员5 自任务分配后失联，若归队可移交）
+负责人：HUANG Haobin（成员5）；2026-11-22–27 期间内容由 LIANG Fengxiang 代做
 日期：2026-11-22
 基线：成员一交付的 `DSC5003_Project_SemA_SemB.db`（AIMS 快照，未改动）
 
