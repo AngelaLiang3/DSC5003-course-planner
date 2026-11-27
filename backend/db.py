@@ -38,16 +38,17 @@ def initialize(path):
     with connect(path) as db:
         db.execute('BEGIN IMMEDIATE')
         db.execute("""
-            CREATE TABLE IF NOT EXISTS demo_profile (
-                owner_id INTEGER PRIMARY KEY,
-                username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            CREATE TABLE IF NOT EXISTS app_user (
+                user_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                student_no TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                display_name TEXT NOT NULL,
                 password_hash TEXT NOT NULL
             )
         """)
         db.execute("""
-            CREATE TABLE IF NOT EXISTS demo_session (
+            CREATE TABLE IF NOT EXISTS app_session (
                 token_hash TEXT PRIMARY KEY,
-                owner_id INTEGER NOT NULL REFERENCES demo_profile(owner_id) ON DELETE CASCADE,
+                owner_id INTEGER NOT NULL REFERENCES app_user(user_id) ON DELETE CASCADE,
                 expires_at INTEGER NOT NULL
             )
         """)

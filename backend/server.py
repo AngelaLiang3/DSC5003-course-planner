@@ -41,8 +41,8 @@ def create_profile(db, username, password):
     if not re.fullmatch(r'[A-Za-z0-9_.-]{1,40}', username) or not 8 <= len(password) <= 256:
         raise ValueError('用户名须为 1–40 位字母、数字、点、横线或下划线，密码须为 8–256 个字符')
     salt = secrets.token_bytes(16)
-    db.execute('INSERT INTO demo_profile(username, password_hash) VALUES (?, ?)',
-               (username, salt.hex() + ':' + password_digest(password, salt)))
+    db.execute('INSERT INTO app_user(student_no, display_name, password_hash) VALUES (?, ?, ?)',
+               (username, username, salt.hex() + ':' + password_digest(password, salt)))
 
 
 def field(body, key, expected, limit=None):
@@ -93,8 +93,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def profile(self, db):
         result = db.execute("""
-            SELECT p.owner_id, p.username FROM demo_session AS s
-            JOIN demo_profile AS p ON p.owner_id = s.owner_id
+            SELECT p.user_id AS owner_id, p.student_no AS username FROM app_session AS s
+            JOIN app_user AS p ON p.user_id = s.owner_id
             WHERE s.token_hash = ? AND s.expires_at > ?
         """, (self.token(), int(time.time()))).fetchone()
         if result is None:
@@ -104,16 +104,16 @@ class Handler(BaseHTTPRequestHandler):
     def login(self, db):
         body = self.body()
         username, password = field(body, 'username', str, 40), field(body, 'password', str, 256)
-        profile = db.execute('SELECT * FROM demo_profile WHERE username = ?', (username,)).fetchone()
+        profile = db.execute('SELECT * FROM app_user WHERE student_no = ?', (username,)).fetchone()
         salt, stored = profile['password_hash'].split(':') if profile else ('00' * 16, '')
         if not hmac.compare_digest(password_digest(password, bytes.fromhex(salt)), stored):
             raise ApiError(401, '账号或密码有误')
         token = secrets.token_urlsafe(32)
         now = int(time.time())
-        db.execute('DELETE FROM demo_session WHERE expires_at <= ? OR token_hash = ?', (now, self.token()))
-        db.execute('INSERT INTO demo_session VALUES (?, ?, ?)', (token_digest(token), profile['owner_id'], now + SESSION_SECONDS))
+        db.execute('DELETE FROM app_session WHERE expires_at <= ? OR token_hash = ?', (now, self.token()))
+        db.execute('INSERT INTO app_session VALUES (?, ?, ?)', (token_digest(token), profile['user_id'], now + SESSION_SECONDS))
         db.commit()
-        self.reply({'username': profile['username']}, headers=[
+        self.reply({'username': profile['student_no']}, headers=[
             ('Set-Cookie', f'planner_session={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age={SESSION_SECONDS}'),
         ])
 
@@ -239,7 +239,7 @@ class Handler(BaseHTTPRequestHandler):
             self.login(db)
             return
         if method == 'DELETE' and path == '/api/session':
-            db.execute('DELETE FROM demo_session WHERE token_hash=?', (self.token(),))
+            db.execute('DELETE FROM app_session WHERE token_hash=?', (self.token(),))
             db.commit()
             self.reply({}, headers=[('Set-Cookie', 'planner_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0')])
             return
