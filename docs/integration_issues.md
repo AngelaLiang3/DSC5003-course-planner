@@ -6,3 +6,4 @@
 |---|---|---|---|---|---|---|---|---|---|---|
 | ISS-001 | 2026-11-27 | 示例 | 冲突提示未显示日期 | 加入 CS5487 C01 + DSC6015 C01 → validate | 显示周四重叠与日期范围 | （填实际） | P1 | 成员2 | open | |
 | ISS-002 | 2026-11-27 | 后端 | 无方案对比端点，P07/P08 只能脚本侧做集合差异核验 | 查阅 backend/server.py 路由，无 compare 路径 | 若验收要求方案对比，应有 compare API | 仅有 validate，无 compare | P2 | 组内确认 | open | 若确认对比非必需功能可关闭 |
+| ISS-003 | 2026-11-27 | 后端 ICS | calendar() 未写 END:VCALENDAR 收尾，文件不规范，部分日历 App 可能拒收 | 导出任意 plan 的 calendar.ics，查看末尾 | 以 END:VCALENDAR 结束 | 文件止于 END:VEVENT | P1 | 成员6 代修 | fixed | 修复后重导出 P01/P07 校验收尾通过，5 项单测复跑 OK |

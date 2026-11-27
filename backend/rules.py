@@ -134,4 +134,5 @@ def calendar(plan_id, name, sections):
                     'LOCATION:' + calendar_escape(' / '.join(rooms)), 'END:VEVENT',
                 ])
                 day += timedelta(days=7)
+    lines.append('END:VCALENDAR')
     return ('\r\n'.join(map(fold, lines)) + '\r\n').encode('utf-8')
