@@ -1,6 +1,6 @@
 # 分支管理与协作规范
 
-负责人：成员6 HUANG Haobin（QA & DevOps）
+负责人：LIANG Fengxiang（成员6，QA & DevOps）
 版本：v1.0 · 2026-11-22 · 全组成员提交代码前必读
 
 ## 1. 分支模型（简化 Git Flow）
@@ -51,7 +51,7 @@ test(e2e): 增加 P02 冲突方案用例
 
 1. **自测**：推送前本地跑通；涉及数据库改动必须重跑 `database/mock/generate_mock_data.py` 验证脚本通过。
 2. **开 PR**：目标分支为 `develop`；标题即提交信息规范格式；描述里写清"改了什么、怎么验证"。
-3. **评审**：每个 PR 至少 1 人 Review（成员6 负责兜底）；接口或 Schema 变更必须由成员1 + 对应后端成员会签。
+3. **评审**：每个 PR 至少 1 人 Review（LIANG Fengxiang 负责兜底）；接口或 Schema 变更必须由成员1 + 对应后端成员会签。
 4. **合并**：一律使用 **Squash and merge**，保持 `develop` 历史线性可读；合并后删除功能分支。
 5. **禁区**：禁止直接 push 到 `main` / `develop`（仓库已开启保护规则）；禁止 force-push 共享分支。
 
@@ -71,5 +71,7 @@ test(e2e): 增加 P02 冲突方案用例
 
 ## 7. 集成测试约定
 
-- `tests/` 下的端到端用例以成员5 的 8 个模拟方案为固定测试集（P01 基准、P02 冲突、P03 先修、P04 学分、P05 学分去重、P06 无 Meeting、P07/P08 方案对比）。
-- 每次 `develop → main` 合并前，成员6 跑全量用例并在 PR 中贴出结果。
+- 测试基线有两套，缺一不可：
+  1. **成员1 官方验收 SQL**：`database/DSC5003_CS6290_backend_acceptance.sql`（6 项只读测试，Schema 或视图变更后必跑）；
+  2. **成员5 模拟方案集**：8 个固定场景（P01 基准、P02 冲突、P03 先修、P04 学分、P05 学分去重、P06 无 Meeting、P07/P08 方案对比），用 `database/queries/run_validation.py` 一键回归。
+- 每次 `develop → main` 合并前，LIANG Fengxiang 跑全量用例并在 PR 中贴出结果。

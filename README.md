@@ -13,7 +13,7 @@ MSDS 选课规划与冲突检测系统 —— DSC5003 *Storing and Retrieving Da
 ├── backend/             # 后端 API：规则引擎与分析接口（成员2、成员3）
 ├── frontend/            # 前端界面与可视化（成员4、成员5）
 ├── analytics/           # 描述性分析模块与图表查询（成员5）
-├── tests/               # 端到端集成测试（成员6）
+├── tests/               # 端到端集成测试（成员2 兼代 QA）
 └── docs/                # 接口约定、ERD、分支规范等文档
 ```
 
@@ -32,7 +32,11 @@ python generate_mock_data.py     # 生成 DSC5003_Project_SemA_SemB_mock.db
 
 ## 关键文档
 
-- 数据库 Schema 与接口约定：`docs/backend_sections_contract_v0.md`
+- **GitHub Desktop 上手指南：`docs/GITHUB_GUIDE.md`（第一次提交代码前必读）**
+- 数据库 Schema 建表脚本：`database/DSC5003_schema.sql`
+- 后端验收 SQL（成员1 官方）：`database/DSC5003_CS6290_backend_acceptance.sql`
+- 枚举与约束速查表：`docs/DSC5003_constraints_cheatsheet.md`
+- 接口约定：`docs/DSC5003_backend_sections_contract_v0.md`
 - ER 图：`docs/erd/`
 - **分支管理与协作规范：`docs/BRANCHING.md`（提交代码前必读）**
 - 模拟测试数据说明：`database/mock/README.md`
@@ -46,9 +50,9 @@ python generate_mock_data.py     # 生成 DSC5003_Project_SemA_SemB_mock.db
 | 成员 | 角色 | 范围 |
 |---|---|---|
 | 成员1 Wang Zijie | 数据库架构 | ER 图、Schema、查询封装 |
-| 成员2 LIANG Fengxiang | 后端 1 | 规则过滤、冲突检测、方案保存 |
+| 成员2 YE Zicong | 后端 1 | 规则过滤、冲突检测、方案保存 |
 | 成员3 LI Juncheng | 后端 2 | 分析接口、连接池与路由封装 |
 | 成员4 MA Yixiao | 前端 | 页面与交互组件 |
-| 成员5 YE Zicong | 数据分析 | 描述性分析、图表、模拟数据 |
-| 成员6 HUANG Haobin | QA & DevOps | 仓库维护、PR Review、集成测试 |
+| 成员5 HUANG Haobin | 数据分析 | 描述性分析、图表、模拟数据 |
+| 成员6 LIANG Fengxiang | QA & DevOps | 仓库维护、PR Review、集成测试 |
 | 成员7 LIU Ke | PM | 报告、演示视频、进度把控 |
