@@ -2,20 +2,21 @@
 
 驱动方式：优先用 `/api/plans/validate` 匿名校验；保存/隔离/ICS 用登录后的 `/api/plans`。candidate 记录不送入 validate，只用于 mock 库核对。
 
-启动： `python -m backend.server --db instanceegression.db --port 8000`（首次用 `--create-user demo` 建演示账号）。
+启动： `python -m backend.server --db instance
+egression.db --port 8000`（首次用 `--create-user demo` 建演示账号）。
 
 ## P01 稳妥核心路线（无冲突基准）
 - 预期：validate 无 overlap；candidate 不参与 validate
 - 涉及学期：[1]
 - selected section_ids：term_id 1: [1, 3, 6]
 - candidate（仅 mock 核对，不送 validate）：DSC6013 C61=#14
-- 结果：☐ pass ☐ fail（fail 写入 `docs/integration_issues.md`）
+- 结果：pass · credits=9.0 courses=3 conflicts=0 issues={}
 
 ## P02 时间冲突压力测试
 - 预期：DSC5002 双班次同课重复 + 与 CS5285 CA2 周五 19:00–21:50 全部重叠
 - 涉及学期：[1]
 - selected section_ids：term_id 1: [3, 4, 19]
-- 结果：☐ pass ☐ fail（fail 写入 `docs/integration_issues.md`）
+- 结果：pass · credits=6.0 courses=2 conflicts=3 issues={'duplicate': 1, 'overlap': 3}
 
 ## P03 先修课缺失测试
 - 预期：当前 stage2 对含先修课课程统一提示“须核实是否已修读 CS5285”，不能判定缺失/满足，需记录为口径限制
@@ -39,7 +40,7 @@
 - 预期：DSC6002 time_slots=[]、unscheduled 提示、不参与冲突；CS5487 C61 单独有固定时间
 - 涉及学期：[2]
 - selected section_ids：term_id 2: [32, 21]
-- 结果：☐ pass ☐ fail（fail 写入 `docs/integration_issues.md`）
+- 结果：pass · credits=6.0 courses=2 conflicts=0 issues={'unscheduled': 1}
 
 ## P07 多方案对比A（Sem B）
 - 预期：与 P08 对比新增/移除/更换；candidate 不入 validate
