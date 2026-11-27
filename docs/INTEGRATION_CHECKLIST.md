@@ -6,7 +6,7 @@
 
 - [ ] 使用成员一萤火版基线库：`database/DSC5003_Project_SemA_SemB.db`（不直接改基线）。
 - [ ] mock 库可重建：`cd database/mock && python generate_mock_data.py`，自检行数为 `plan=8 / plan_course=32 / analysis_snapshot=3 / data_issue=3`。
-- [ ] 多用户补丁按需应用：`database/migrations/0001_multi_user.sql` 只在已确认方案 B 的库上执行；基线含 `app_user` 时不得重复打补丁。
+- [ ] 本地方案归属迁移按成员1会签口径执行：`database/migrations/0001_local_plans.sql` 给 `plan` 加 `owner_id → app_user(user_id)`（`ON DELETE RESTRICT`）与 `term_id`；`app_user/app_session` 由 `backend.initialize()` 在 `instance/` 可写库创建，基线库保持只读。旧 `feature/db-multi-user` / `0001_multi_user.sql` 作废，不合并。
 - [ ] 后端通过环境变量指向 mock 库：`DSC5003_DB=<mock库绝对路径>`，不得污染基线库。
 
 ## 1. 数据库与规则验收
@@ -20,10 +20,10 @@
 
 - [ ] 服务可启动，未连接真实 AIMS；只读课程/班次数据来自基线，写入只发生在 plan/plan_course。
 - [ ] 方案 CRUD：创建、读取、更新、删除；越权访问他人 plan 返回 404。
-- [ ] `validate`：能检出时间冲突、同课双选、先修不满足、学分上限；P01 干净方案无警告。
-- [ ] `conflicts/check`：对 P02 类场景返回冲突明细，字段足够前端定位到 section/course。
-- [ ] `compare`：P07/P08 同课不同班可对比，输出差异课程与学分汇总。
-- [ ] `GET /api/plans/{id}/ics`：返回 `text/calendar`；双教室合并为一个 VEVENT；无固定时间课程写入 `X-Untimed-Courses` 响应头。
+- [ ] `/api/plans/validate`：能检出时间冲突、同课双选、先修/批准/无固定时间提示与学分汇总；P01 干净方案无 overlap 警告。
+- [ ] 冲突明细：P02 类场景返回 `kind=overlap`、受影响 `section_ids`、星期/重叠时段与首次/末次冲突日期，足够前端定位。
+- [ ] 方案对比：P07/P08 同课不同班可通过两个 plan 详情或前端对比视图核对新增/移除/更换与学分差异；若后续补独立 compare API，以 `docs/API.md` 为准。
+- [ ] `GET /api/plans/{id}/calendar.ics`：返回 `text/calendar`；双教室合并为一个 VEVENT；无固定时间课程不生成 VEVENT，仅在前端或说明中提示。
 - [ ] 分析接口（成员3）：课程热度、时间段分布、学分分布返回 JSON，字段名与前端约定一致；空结果不 500。
 
 ## 3. 前端验收（成员4/成员5）
