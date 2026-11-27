@@ -13,7 +13,7 @@ MSDS 选课规划与冲突检测系统 —— DSC5003 *Storing and Retrieving Da
 ├── backend/             # 后端 API：规则引擎与分析接口（成员2、成员3）
 ├── frontend/            # 前端界面与可视化（成员4、成员5）
 ├── analytics/           # 描述性分析模块与图表查询（成员5）
-├── tests/               # 端到端集成测试（成员6）
+├── tests/               # 端到端集成测试（成员2 兼代 QA）
 └── docs/                # 接口约定、ERD、分支规范等文档
 ```
 
@@ -54,5 +54,5 @@ python generate_mock_data.py     # 生成 DSC5003_Project_SemA_SemB_mock.db
 | 成员3 LI Juncheng | 后端 2 | 分析接口、连接池与路由封装 |
 | 成员4 MA Yixiao | 前端 | 页面与交互组件 |
 | 成员5 YE Zicong | 数据分析 | 描述性分析、图表、模拟数据 |
-| 成员6 HUANG Haobin | QA & DevOps | 仓库维护、PR Review、集成测试 |
+| LIANG Fengxiang（成员2 兼代成员6） | QA & DevOps | 仓库维护、PR Review、集成测试 |
 | 成员7 LIU Ke | PM | 报告、演示视频、进度把控 |

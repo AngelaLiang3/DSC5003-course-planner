@@ -1,6 +1,6 @@
 # DSC5003 枚举与约束速查表（草稿）
 
-> 由成员6 从 `DSC5003_Project_SemA_SemB.db` 实际 DDL 逐项提取（2026-11-22），用于补齐接口约定缺失的约束说明。**待成员一确认后合并进接口约定 v0.2。**
+> 由 LIANG Fengxiang（成员2 兼代 QA）从 `DSC5003_Project_SemA_SemB.db` 实际 DDL 逐项提取（2026-11-22），用于补齐接口约定缺失的约束说明。**待成员一确认后合并进接口约定 v0.2。**
 > 前后端在写入/校验数据前都应先对照本表，否则会被 SQLite CHECK 约束直接拒绝（IntegrityError）。
 
 ## 枚举字段（CHECK IN 约束）
