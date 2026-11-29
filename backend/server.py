@@ -16,6 +16,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from .analytics import overview
 from .db import DEFAULT_DB, ROOT, catalog, connect, initialize
+from .queries import capacity_overview, term_comparison
 from .rules import calendar, summarize
 
 SESSION_SECONDS = 12 * 60 * 60
@@ -224,6 +225,29 @@ class Handler(BaseHTTPRequestHandler):
         self.reply({**result, 'course_code': code, 'course_title': course['course_title'],
                     'catalogue_credits': course['credits'], 'sections': courses[0]['sections'] if courses else []})
 
+    def read_additional_analysis(self, db, path, query):
+        academic_year = query.get('academic_year', '')
+        program = query.get('program_code', 'MSDS1')
+        if not db.execute('SELECT 1 FROM academic_term WHERE academic_year=?',
+                          (academic_year,)).fetchone():
+            raise ApiError(400, '请提供有效的 academic_year')
+        if not db.execute('SELECT 1 FROM program WHERE program_code=?', (program,)).fetchone():
+            raise ApiError(400, '请提供有效的 program_code')
+        result = {'academic_year': academic_year, 'program_code': program}
+        if path == '/api/analytics/term-comparison':
+            self.reply({**result, 'terms': term_comparison(db, academic_year, program)})
+            return
+        term = query.get('term', '')
+        scope = db.execute('SELECT term_id FROM academic_term WHERE academic_year=? AND term_name=?',
+                           (academic_year, term)).fetchone()
+        category = query.get('category', '')
+        search = query.get('search', '').strip().lower()
+        if scope is None or category not in ('', 'core', 'elective', 'other') or len(search) > 100:
+            raise ApiError(400, '学期、类别或搜索条件无效')
+        filters = {'search': search, 'category': category}
+        self.reply({**result, 'term': term, 'filters': filters,
+                    **capacity_overview(db, program, scope['term_id'], **filters)})
+
     def route(self, db, method, path, query):
         if method == 'GET' and path == '/api/meta':
             self.reply({
@@ -234,6 +258,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if method == 'GET' and path in ('/api/catalog', '/api/sections', '/api/analytics/overview'):
             self.read_catalog(db, path, query)
+            return
+        if method == 'GET' and path in ('/api/analytics/term-comparison', '/api/analytics/capacity'):
+            self.read_additional_analysis(db, path, query)
             return
         if method == 'POST' and path == '/api/session':
             self.login(db)

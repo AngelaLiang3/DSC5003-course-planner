@@ -8,6 +8,8 @@
 | GET /api/catalog | 获取课程、班次和时间 |
 | GET /api/sections | 按课程编号获取班次 |
 | GET /api/analytics/overview | 获取课程类别、目录学分和每小时班次分布 |
+| GET /api/analytics/term-comparison | 对比同一学年各学期的课程/班次供给（成员3） |
+| GET /api/analytics/capacity | 按课程统计班次数与容量，支持 search/category 过滤（成员3） |
 | GET / POST / DELETE /api/session | 查身份、登录、退出 |
 | POST /api/plans/validate | 校验班次并返回方案摘要，可匿名使用 |
 | GET / POST /api/plans | 列出或创建当前账号的方案 |
@@ -17,6 +19,8 @@
 ## 查询课程和统计
 
 目录、班次与分析接口都需要 academic_year 和 term，program_code 默认 MSDS1。班次查询另需 course_code。分析接口支持关键词 search、类别 category、目录学分 credits 和星期 day。星期一为 1。
+
+`/api/analytics/term-comparison` 只需 academic_year 和 program_code，返回各学期课程数、班次数、有固定时间/无固定时间班次数与多班次课程数，容量按班次聚合、同一时段多教室不重复计数；空结果返回空 JSON，不报错。接口契约详见 `docs/MEMBER3_QUERY_API.md`（随成员3 交付入库）。
 
 ~~~http
 GET /api/sections?academic_year=2026%2F2027&term=Semester%20B&course_code=CS6290
