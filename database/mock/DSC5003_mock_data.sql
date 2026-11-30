@@ -7,9 +7,9 @@ DELETE FROM analysis_snapshot;
 DELETE FROM data_issue;
 DELETE FROM app_user;
 
-INSERT INTO app_user VALUES (1, 'demo001', '演示学生 A（稳妥派）', 'sha256$c6aa272adfa0c5ce$ba0e82962c71d3eaefe9379b88b565c9cf2f70cf9a20a1003f827f3445db58f8');
-INSERT INTO app_user VALUES (2, 'demo002', '演示学生 B（压力测试）', 'sha256$085383058bbe92b3$c0b0e282a631b1ff350de322977dfdd0e957b45e91bc8990aef2e6f121b67722');
-INSERT INTO app_user VALUES (3, 'demo003', '演示学生 C（Sem B 规划）', 'sha256$785b7a57afa46585$98d9d3d62159ce527413357fffb2777714f477b96136601773bec7837d51d713');
+INSERT INTO app_user VALUES (1, 'demo001', '演示学生 A（稳妥派）', 'c6aa272adfa0c5ce5bff14c0033dda0e:7c14e8fac001673a46574bba118d16e41978f8f8cc5693d98c345a4ea64237f98dc97bf71260c0a3e2d2ca45a13e506fa006b68ff516a5066620debc76d16bbd');
+INSERT INTO app_user VALUES (2, 'demo002', '演示学生 B（压力测试）', '085383058bbe92b30aa47affe170577a:e7cfd0e44c8ce9c7c7b92540d91396a28dafd7d05c6a71e6c3c36edeac9c247ff9fa12982459862a9a67067532a4c20254d35fdbeb8044bf66527bb7dfdadfe6');
+INSERT INTO app_user VALUES (3, 'demo003', '演示学生 C（Sem B 规划）', '785b7a57afa465856db2cd2f35ca06b7:3b8dca10006f07bfb48c6d74e00e4e8a32cf627ecbfb41f96f880080ea2611095f22f29ff6e6c093280d49d371b6028b9ff6dfb37c659c861a80ad6960ebd747');
 
 INSERT INTO plan(plan_id, program_id, plan_name, notes, created_at, updated_at, owner_id, term_id) VALUES (1, 1, 'P01-稳妥核心路线（无冲突基准）', 'Sem A 三门核心课，时间互不冲突，作为回归测试基准。含一条 candidate（备选）记录。', '2026-11-15T10:00:00', '2026-11-15T10:00:00', 1, 1);
 INSERT INTO plan_course VALUES (1, 1, 'selected', '2026-11-15T10:00:00');  -- DSC5001 C61

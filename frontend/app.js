@@ -405,7 +405,9 @@ async function openPlan(id) {
   refreshSelectors();
   renderCatalog();
   renderPlan();
-  await loadCatalog();
+  const termKnown = state.terms.some(term => String(term.term_id) === String(plan.term_id));
+  if (termKnown) await loadCatalog();
+  else status('方案「' + plan.plan_name + '」为跨学期测试场景（无固定学期），课程目录未加载。', true);
 }
 function openLogin() {
   $('login-error').textContent = '';

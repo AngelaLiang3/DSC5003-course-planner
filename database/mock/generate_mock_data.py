@@ -57,13 +57,12 @@ ALTER TABLE plan ADD COLUMN term_id INTEGER REFERENCES academic_term(term_id);
 CREATE INDEX idx_plan_owner_term ON plan (owner_id, term_id);
 """
 
-# 演示账号；密码哈希仅占位，真实登录由 backend.server 的 scrypt 流程负责
-DEMO_PASSWORD = "demo1234"
-
-
+# 演示账号；口令哈希必须与 backend.server 的格式一致（salt_hex:scrypt_hex），
+# 否则 mock 库中 demo 账号无法登录（ISS-006）。密码同账号名，见 README 快速开始。
 def _demo_hash(student_no: str) -> str:
-    salt = hashlib.sha256(f"dsc5003-{student_no}".encode()).hexdigest()[:16]
-    return f"sha256${salt}${hashlib.sha256((salt + DEMO_PASSWORD).encode()).hexdigest()}"
+    salt = hashlib.sha256(f"dsc5003-{student_no}".encode()).digest()[:16]
+    digest = hashlib.scrypt(student_no.encode("utf-8"), salt=salt, n=2**14, r=8, p=1).hex()
+    return salt.hex() + ":" + digest
 
 
 DEMO_USERS = [
