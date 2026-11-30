@@ -1,13 +1,13 @@
 # 集成验收清单（成员6 QA & DevOps）
 
-用途：12/2–12/3 集成测试统一验收口径。任何一项标 ❌ 都必须记录到 `docs/integration_issues.md`，并标明是否阻塞 12/7 提交。
+用途：12/2–12/3 集成测试统一验收口径。任何一项标 ❌ 都必须记录到 `docs/integration_issues.md`，并标明是否阻塞 12/6 23:00 提交。环境重置与演示账号见 `docs/QA_ENV.md`。
 
 ## 0. 环境与基线
 
 - [ ] 使用成员一萤火版基线库：`database/DSC5003_Project_SemA_SemB.db`（不直接改基线）。
 - [ ] mock 库可重建：`cd database/mock && python generate_mock_data.py`，自检行数为 `plan=8 / plan_course=32 / analysis_snapshot=3 / data_issue=3`。
 - [ ] 本地方案归属迁移按成员1会签口径执行：`database/migrations/0001_local_plans.sql` 给 `plan` 加 `owner_id → app_user(user_id)`（`ON DELETE RESTRICT`）与 `term_id`；`app_user/app_session` 由 `backend.initialize()` 在 `instance/` 可写库创建，基线库保持只读。旧 `feature/db-multi-user` / `0001_multi_user.sql` 作废，不合并。
-- [ ] 后端通过环境变量指向 mock 库：`DSC5003_DB=<mock库绝对路径>`，不得污染基线库。
+- [ ] 后端启动时显式指向 mock 库：`python -m backend.server --db database/mock/DSC5003_Project_SemA_SemB_mock.db --port 8123`，不得用默认 instance 库联调，不得污染基线库。
 
 ## 1. 数据库与规则验收
 

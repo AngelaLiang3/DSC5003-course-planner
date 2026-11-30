@@ -1,0 +1,83 @@
+# 报告素材：技术架构与系统设计（成员6 章节草稿）
+
+责任人：成员6（LIANG Fengxiang）。供报告第 4、5、6 章节使用，成员7 定稿时直接取用。
+生成日期：2026-11-29；数据为当日实测。
+
+## 4. Technical Design（草稿）
+
+### 4.1 Software Architecture
+
+三层单体架构，前后端同源部署：
+
+```
+浏览器（frontend/ 静态页，原生 JS + ECharts）
+   │ HTTP (JSON / text/calendar)，会话 Cookie
+   ▼
+backend/server.py — ThreadingHTTPServer（Python 标准库，无第三方依赖）
+   ├─ 规则引擎 rules.py     冲突检测 / 先修检查 / 学分汇总
+   ├─ 方案管理 queries.py   plan CRUD、validate、ICS 生成
+   ├─ 分析接口 analytics.py 学期对比 / 容量 / 总览聚合
+   └─ 数据访问 db.py        SQLite 连接、基线快照初始化、迁移
+   ▼
+SQLite（基线库只读 + instance/mock 可写库，文件级隔离）
+```
+
+要点：
+- **单进程内聚**：前端为无构建步骤的静态文件，由后端直接托管（`/`、`/app.js`、`/style.css`），演示与部署零配置。
+- **读写分离到文件级**：AIMS 基线库以只读 URI 打开，`initialize()` 先快照复制再挂载可写层，从机制上保证学术事实数据不被污染。
+- **无状态 API + Cookie 会话**：`app_session` 仅存 token 哈希与过期时间，服务端不保存明文凭证。
+- **数据口径内聚**：多教室 Meeting 在 SQL 层按 (section, day, time, date) 聚合为 time_slot，容量按 section 聚合不与 Meeting 联表——口径只实现一次，前后端不重复处理。
+
+### 4.2 Technology Stack
+
+| 层 | 技术 | 选择理由 |
+|---|---|---|
+| 数据库 | SQLite 3 | 单文件、零部署、事务与 FOREIGN KEY 支持满足课程项目规模 |
+| 后端 | Python 3 标准库（http.server、sqlite3、argparse） | 无依赖安装门槛，评审者 clone 即可运行 |
+| 前端 | 原生 HTML/CSS/JS + ECharts | 无构建链，图表能力足够描述性分析 |
+| 协作 | GitHub + GitHub Desktop（develop/main 分支流） | 图形界面降低非工程背景成员的上手成本 |
+| QA | unittest + 自研冒烟脚本 | 与运行时同语言，测试即文档 |
+
+## 5. Database Design（素材索引）
+
+- ER 图：`docs/erd/ER plot.png`
+- Schema：`database/DSC5003_schema.sql`；迁移：`database/migrations/0001_local_plans.sql`（plan 挂 owner_id/term_id）
+- 范式：全部关系满足 BCNF；`plan_course` 为 plan 与 section 的纯关联表（主键 (plan_id, section_id)）
+- 索引策略（8 个业务索引 + 1 个迁移索引）：
+  `idx_meeting_section_day_time`（冲突检测热路径）、`idx_plan_course_section`、`idx_plan_owner_term`（多用户隔离查询）、`idx_term_offering_term`、`idx_section_offering`、`idx_course_prerequisite_required`、`idx_program_course_category`、`idx_data_issue_status`
+- 示例查询：成员1 官方验收 SQL `database/DSC5003_CS6290_backend_acceptance.sql`（6 项全过，可作 sample queries 贴入报告）
+
+## 6. Evaluation and Results（素材）
+
+### 6.1 接口延迟实测（2026-11-29，mock 库，每接口 20 次取统计）
+
+环境：Windows 本机，Python 3.12，`python -m backend.server --db database/mock/DSC5003_Project_SemA_SemB_mock.db --port 8124`
+
+| 接口 | HTTP | avg (ms) | min | max |
+|---|---|---|---|---|
+| GET /api/meta | 200 | 3.4 | 1.4 | 37.2 |
+| GET /api/catalog (Sem A 全量) | 200 | 2.2 | 1.8 | 2.8 |
+| GET /api/sections (CS6290) | 200 | 1.9 | 1.6 | 2.6 |
+| GET /api/analytics/overview | 200 | 2.2 | 1.8 | 3.2 |
+| GET /api/analytics/term-comparison | 200 | 2.4 | 2.0 | 3.2 |
+| GET /api/analytics/capacity | 200 | 1.9 | 1.7 | 2.6 |
+| POST /api/plans/validate | 200 | 2.4 | 2.0 | 4.1 |
+
+结论：全部接口均值 < 4 ms（首请求偏高为 JIT/磁盘缓存预热）。对课程规模数据（13–15 门课、19–24 班次/学期）性能余量充足；延迟主体在 HTTP 往返与 JSON 序列化，SQL 执行占比小。
+
+### 6.2 正确性验证
+
+- 单元/集成测试：`python -m unittest discover tests -v`，阶段二 5/5、成员3 接口 9/9 全过
+- 场景回归：P01–P08 两轮冒烟全过（`docs/mock_regression_round1.md` 与第二轮记录）
+- 手机实测：ICS 导入 Calendar 类应用通过（ISS-003 修复后）
+
+### 6.3 Usability
+
+- 零安装演示：clone → 生成 mock 库 → 一条命令启动
+- 冲突可视化定位到具体班次与重叠时段；无固定时间课程单独分区不制造"全天占用"假象
+
+## 待补（联调后更新）
+
+- [ ] 12/3 后：补图表筛选联动的验收结果
+- [ ] 12/3 后：更新最终签核与 issue 关闭情况
+- [ ] 若 ISS-004 纳入：架构图增加 custom_course 表

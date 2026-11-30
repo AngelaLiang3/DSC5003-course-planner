@@ -10,12 +10,13 @@ MSDS 选课规划与冲突检测系统 —— DSC5003 *Storing and Retrieving Da
 ├── database/            # 数据库（成员1 维护 Schema，成员5 维护模拟数据）
 │   ├── DSC5003_Project_SemA_SemB.db      # AIMS 快照基线库（只读，勿改）
 │   └── mock/                             # 模拟测试数据（脚本幂等可重跑）
-├── backend/             # 后端 API：规则引擎与分析接口（成员2、成员3）
-├── frontend/            # 前端界面与可视化（成员4、成员5）
-├── analytics/           # 描述性分析模块与图表查询（成员5）
-├── tests/               # 端到端集成测试（成员2 兼代 QA）
-└── docs/                # 接口约定、ERD、分支规范等文档
+├── backend/             # 后端 API：规则引擎、方案管理与分析接口（成员2、成员3）
+├── frontend/            # 前端界面与可视化（成员4、成员5），由后端静态托管
+├── tests/               # 单元与集成测试（成员6 QA 维护）
+└── docs/                # 接口约定、ERD、QA 环境、分支规范等文档
 ```
+
+依赖：Python 3.9+（仅标准库，无第三方依赖）。
 
 ## 快速开始
 
@@ -23,25 +24,34 @@ MSDS 选课规划与冲突检测系统 —— DSC5003 *Storing and Retrieving Da
 # 1. 克隆仓库
 git clone <repo-url> && cd DSC5003-course-planner
 
-# 2. 生成本地开发用模拟数据库（不污染基线库）
+# 2. 生成 mock 联调库（不污染基线库）
 cd database/mock
-python generate_mock_data.py     # 生成 DSC5003_Project_SemA_SemB_mock.db
+python generate_mock_data.py     # 生成 DSC5003_Project_SemA_SemB_mock.db（自检 8/32/3/3）
 cd ../..
 
-# 3. 启动第二阶段测试版（成员2/成员5 已交付）
-python -m backend.server --create-user demo   # 首次运行设置至少 8 位演示密码
-python -m backend.server                      # 打开 http://127.0.0.1:8000
+# 3. 用 mock 库启动后端（同时托管前端页面）
+python -m backend.server --db database/mock/DSC5003_Project_SemA_SemB_mock.db --port 8123
+# 打开 http://127.0.0.1:8123 ，用 demo001 / demo002 / demo003 登录（密码同账号名）
+
+# 4. 跑测试
+python -m unittest discover tests -v
 ```
+
+首次使用默认库（`instance/planner.db`，自动从基线快照创建）时，可用
+`python -m backend.server --create-user <用户名>` 注册演示账号。联调与验收一律用第 3 步的 mock 库启动，原因见 `docs/QA_ENV.md`。
 
 ## 关键文档
 
 - **GitHub Desktop 上手指南：`docs/GITHUB_GUIDE.md`（第一次提交代码前必读）**
 - 数据库 Schema 建表脚本：`database/DSC5003_schema.sql`
 - 后端验收 SQL（成员1 官方）：`database/DSC5003_CS6290_backend_acceptance.sql`
+- 第二阶段手动验收：`docs/STAGE2_HANDOFF.md`
 - 枚举与约束速查表：`docs/DSC5003_constraints_cheatsheet.md`
 - 接口约定：`docs/DSC5003_backend_sections_contract_v0.md`
-- 第二阶段接口：`docs/API.md`
-- 第二阶段手动验收：`docs/STAGE2_HANDOFF.md`
+- 全部接口清单：`docs/API.md`
+- 分析接口字段契约：`docs/MEMBER3_QUERY_API.md`
+- 联调环境与重置：`docs/QA_ENV.md`
+- 联调日 Runbook（P01–P08 速查、签核、问题分级）：`docs/QA_RUNBOOK.md`
 - ER 图：`docs/erd/`
 - **分支管理与协作规范：`docs/BRANCHING.md`（提交代码前必读）**
 - 模拟测试数据说明：`database/mock/README.md`
