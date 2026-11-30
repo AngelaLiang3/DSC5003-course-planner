@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DSC5003 选课规划</title>
   <link rel="stylesheet" href="/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
@@ -39,6 +40,11 @@
         <div class="week-nav"><button id="prev-week" type="button">上一周</button><button id="next-week" type="button">下一周</button></div>
         <p id="week-range" class="muted"></p>
         <div id="schedule" class="schedule" tabindex="0" role="region" aria-label="每周课表，可横向滚动"></div>
+        <div id="unscheduled-wrap" hidden>
+          <h3>无固定时间课程</h3>
+          <ul id="unscheduled" class="unscheduled"></ul>
+          <p class="muted metric-note">以上班次暂无固定上课时间，不进入周课表网格；请以院系通知为准。</p>
+        </div>
         <h3>班次详情</h3><div id="selection"></div>
       </section>
     </div>
@@ -49,6 +55,26 @@
       <h3>上课密度（班次／小时）</h3>
       <p class="muted metric-note">已发布时间段覆盖该小时即计入，每格按班次去重。无固定上课时间的班次只计入课程供给。</p>
       <div id="heatmap" class="comparison-wrap" tabindex="0" role="region" aria-label="上课密度，可横向滚动"></div>
+      <div class="analytics-extra">
+        <div class="chart-block">
+          <div class="panel-head chart-head">
+            <h3>学期开课供给对比（Sem A vs Sem B）</h3>
+            <span id="term-comparison-summary" aria-live="polite"></span>
+          </div>
+          <p class="muted metric-note">对比同一学年各学期的课程数、班次数、固定/无固定时间班次及多班次课程数（已取消开课不计入）。</p>
+          <div id="term-comparison-chart" class="echart-box" role="img" aria-label="学期开课供给对比图"></div>
+          <p id="term-comparison-empty" class="muted chart-empty" hidden>当前学年暂无学期对比数据。</p>
+        </div>
+        <div class="chart-block">
+          <div class="panel-head chart-head">
+            <h3>课程开班与座位数分布</h3>
+            <span id="capacity-summary" aria-live="polite"></span>
+          </div>
+          <p class="muted metric-note">随上方课程搜索与类别筛选实时联动；座位数按班次聚合，多教室不重复计数。</p>
+          <div id="capacity-chart" class="echart-box" role="img" aria-label="课程开班与座位数分布图"></div>
+          <p id="capacity-empty" class="muted chart-empty" hidden>当前筛选条件没有匹配的课程座位数据。</p>
+        </div>
+      </div>
     </section>
     <section class="panel comparison"><div class="panel-head"><h2>方案对比</h2><label>与另一方案比较<select id="compare"><option value="">选择已保存方案</option></select></label></div><div id="comparison"></div></section>
     <details class="sources"><summary>数据来源与范围</summary><p>AIMS 课表为 2026-11-10 快照。日历按快照日期逐周生成，节假日、补课及最终教室请以学校公告为准。</p><ul id="sources"></ul></details>

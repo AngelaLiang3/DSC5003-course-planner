@@ -146,6 +146,14 @@ function shiftWeek(days) {
 function renderWeek() {
   const schedule = $('schedule');
   schedule.replaceChildren();
+  const unscheduled = state.selected.filter(section => !section.time_slots.length);
+  $('unscheduled-wrap').hidden = !unscheduled.length;
+  $('unscheduled').replaceChildren(...unscheduled.map(section => {
+    const item = el('li');
+    item.append(el('strong', section.course_code + ' ' + section.section_code),
+      document.createTextNode(' ' + section.course_title));
+    return item;
+  }));
   const date = $('week').value;
   $('prev-week').disabled = $('next-week').disabled = !date;
   if (!date) {
@@ -607,6 +615,138 @@ function renderAnalytics(data, scope) {
   table.append(head, body);
   $('heatmap').replaceChildren(table);
 }
+const echartInstances = {};
+function getChart(id) {
+  if (typeof window.echarts === 'undefined') return null;
+  const dom = $(id);
+  if (!dom) return null;
+  if (!echartInstances[id] || echartInstances[id].isDisposed()) {
+    echartInstances[id] = window.echarts.init(dom);
+  }
+  return echartInstances[id];
+}
+function clearChart(id) {
+  if (echartInstances[id] && !echartInstances[id].isDisposed()) {
+    echartInstances[id].dispose();
+  }
+  delete echartInstances[id];
+  const dom = $(id);
+  if (dom) dom.replaceChildren();
+}
+window.addEventListener('resize', () => {
+  for (const chart of Object.values(echartInstances)) {
+    if (chart && !chart.isDisposed()) chart.resize();
+  }
+});
+
+function renderTermComparison(data) {
+  const container = $('term-comparison-chart');
+  const empty = $('term-comparison-empty');
+  const summary = $('term-comparison-summary');
+  const terms = Array.isArray(data?.terms) ? data.terms : [];
+  if (!terms.length) {
+    clearChart('term-comparison-chart');
+    container.hidden = true;
+    empty.hidden = false;
+    summary.textContent = (data?.academic_year || '') + ' · 0 个学期';
+    return;
+  }
+  container.hidden = false;
+  empty.hidden = true;
+  const totalCourses = terms.reduce((sum, t) => sum + (t.course_count || 0), 0);
+  const totalSections = terms.reduce((sum, t) => sum + (t.section_count || 0), 0);
+  summary.textContent = (data.academic_year || '') + ' · 合计 ' + totalCourses + ' 门次 · ' + totalSections + ' 个班次';
+
+  const chart = getChart('term-comparison-chart');
+  if (!chart) {
+    // 离线兜底：未加载 ECharts 时用原生柱状条展示
+    const entries = terms.map(t => [t.term_name, t.section_count || 0]);
+    container.replaceChildren(bars(entries, Math.max(1, ...entries.map(r => r[1]))));
+    return;
+  }
+  const labels = terms.map(t => t.term_name);
+  chart.setOption({
+    color: ['#145d46', '#2c8a6b', '#6ab298', '#c98a4b', '#805735'],
+    tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}},
+    legend: {bottom: 0, textStyle: {color: '#162a25', fontSize: 12}},
+    grid: {left: 40, right: 16, top: 20, bottom: 56},
+    xAxis: {type: 'category', data: labels, axisLabel: {color: '#162a25'}},
+    yAxis: {type: 'value', minInterval: 1, axisLabel: {color: '#50665d'}, splitLine: {lineStyle: {color: '#e6eee9'}}},
+    series: [
+      {name: '课程数', type: 'bar', data: terms.map(t => t.course_count ?? 0)},
+      {name: '班次数', type: 'bar', data: terms.map(t => t.section_count ?? 0)},
+      {name: '固定时间班次', type: 'bar', data: terms.map(t => t.scheduled_section_count ?? 0)},
+      {name: '无固定时间班次', type: 'bar', data: terms.map(t => t.unscheduled_section_count ?? 0)},
+      {name: '多班次课程', type: 'bar', data: terms.map(t => t.multi_section_course_count ?? 0)},
+    ],
+  }, true);
+  chart.resize();
+}
+
+function renderCapacity(data, scope) {
+  const container = $('capacity-chart');
+  const empty = $('capacity-empty');
+  const summary = $('capacity-summary');
+  const courses = Array.isArray(data?.courses) ? data.courses : [];
+  summary.textContent = scope + ' · ' + (data?.course_count ?? 0) + ' 门课程 · ' +
+    (data?.section_count ?? 0) + ' 个班次 · 总座位数 ' + (data?.total_capacity ?? 0);
+  if (!courses.length) {
+    clearChart('capacity-chart');
+    container.hidden = true;
+    empty.hidden = false;
+    return;
+  }
+  container.hidden = false;
+  empty.hidden = true;
+
+  const sorted = [...courses].sort((a, b) => (b.total_capacity || 0) - (a.total_capacity || 0));
+  const chart = getChart('capacity-chart');
+  if (!chart) {
+    const entries = sorted.map(c => [c.course_code, c.total_capacity || 0]);
+    container.replaceChildren(bars(entries, Math.max(1, ...entries.map(r => r[1]))));
+    return;
+  }
+  const codes = sorted.map(c => c.course_code);
+  const needZoom = sorted.length > 10;
+  chart.setOption({
+    color: ['#145d46', '#805735'],
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: {type: 'shadow'},
+      formatter: params => {
+        const idx = params[0]?.dataIndex ?? 0;
+        const c = sorted[idx];
+        if (!c) return '';
+        const cat = categories[c.category] || c.category || '其他';
+        return [
+          '<strong>' + c.course_code + '</strong> ' + (c.course_title || ''),
+          '类别：' + cat + ' · 目录学分：' + (c.catalogue_credits ?? '-'),
+          '开班数：' + (c.section_count ?? 0) + ' 个',
+          '总座位数：' + (c.total_capacity ?? 0) + ' 座',
+          '班均座位数：' + (c.average_capacity ?? 0) + ' 座 · 单班最大座位数：' + (c.maximum_capacity ?? 0) + ' 座',
+        ].join('<br>');
+      },
+    },
+    legend: {bottom: needZoom ? 28 : 0, textStyle: {color: '#162a25', fontSize: 12}},
+    grid: {left: 46, right: 44, top: 24, bottom: needZoom ? 88 : 62},
+    dataZoom: needZoom ? [{type: 'slider', bottom: 4, height: 16, start: 0, end: Math.min(100, Math.round(1000 / sorted.length))}] : [],
+    xAxis: {
+      type: 'category',
+      data: codes,
+      axisLabel: {color: '#162a25', rotate: sorted.length > 6 ? 30 : 0, interval: 0, fontSize: 11},
+    },
+    yAxis: [
+      {type: 'value', name: '座位数', nameTextStyle: {color: '#50665d'}, axisLabel: {color: '#50665d'}, splitLine: {lineStyle: {color: '#e6eee9'}}},
+      {type: 'value', name: '开班数', minInterval: 1, nameTextStyle: {color: '#805735'}, axisLabel: {color: '#805735'}, splitLine: {show: false}},
+    ],
+    series: [
+      {name: '总座位数', type: 'bar', barMaxWidth: 36, yAxisIndex: 0, data: sorted.map(c => c.total_capacity ?? 0)},
+      {name: '开班数', type: 'line', yAxisIndex: 1, smooth: false, symbolSize: 7, data: sorted.map(c => c.section_count ?? 0)},
+    ],
+  }, true);
+  chart.resize();
+}
+
 let analyticsVersion = 0;
 let analyticsTimer;
 function queueAnalytics() {
@@ -615,12 +755,49 @@ function queueAnalytics() {
   analyticsTimer = setTimeout(() => attempt(async () => {
     const term = state.terms.find(term => String(term.term_id) === $('term').value);
     if (!term) return;
-    const query = new URLSearchParams({academic_year: term.academic_year,
-      term: term.term_name, program_code: $('program').value});
+    const programCode = $('program').value;
+    const scopeLabel = term.academic_year + ' ' + term.term_name;
+
+    const overviewQuery = new URLSearchParams({
+      academic_year: term.academic_year,
+      term: term.term_name,
+      program_code: programCode,
+    });
     for (const filter of ['search', 'category', 'credits', 'day']) {
-      if ($(filter).value.trim()) query.set(filter, $(filter).value.trim());
+      if ($(filter).value.trim()) overviewQuery.set(filter, $(filter).value.trim());
     }
-    const data = await api('/api/analytics/overview?' + query);
-    if (version === analyticsVersion) renderAnalytics(data, term.academic_year + ' ' + term.term_name);
+
+    const termCompQuery = new URLSearchParams({
+      academic_year: term.academic_year,
+      program_code: programCode,
+    });
+
+    const capacityQuery = new URLSearchParams({
+      academic_year: term.academic_year,
+      term: term.term_name,
+      program_code: programCode,
+    });
+    const searchText = $('search').value.trim().slice(0, 100);
+    if (searchText) capacityQuery.set('search', searchText);
+    if ($('category').value.trim()) capacityQuery.set('category', $('category').value.trim());
+
+    const [overviewRes, termCompRes, capacityRes] = await Promise.allSettled([
+      api('/api/analytics/overview?' + overviewQuery),
+      api('/api/analytics/term-comparison?' + termCompQuery),
+      api('/api/analytics/capacity?' + capacityQuery),
+    ]);
+    if (version !== analyticsVersion) return;
+
+    if (overviewRes.status === 'fulfilled') {
+      renderAnalytics(overviewRes.value, scopeLabel);
+    }
+    if (termCompRes.status === 'fulfilled') {
+      renderTermComparison(termCompRes.value);
+    }
+    if (capacityRes.status === 'fulfilled') {
+      renderCapacity(capacityRes.value, scopeLabel);
+    }
+    const firstErr = [overviewRes, termCompRes, capacityRes].find(r => r.status === 'rejected');
+    if (firstErr) throw firstErr.reason;
   }), 140);
 }
