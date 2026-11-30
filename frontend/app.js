@@ -730,7 +730,7 @@ function renderCapacity(data, scope) {
       },
     },
     legend: {bottom: needZoom ? 28 : 0, textStyle: {color: '#162a25', fontSize: 12}},
-    grid: {left: 46, right: 44, top: 24, bottom: needZoom ? 88 : 62},
+    grid: {left: 46, right: 44, top: 36, bottom: needZoom ? 88 : 62},
     dataZoom: needZoom ? [{type: 'slider', bottom: 4, height: 16, start: 0, end: Math.min(100, Math.round(1000 / sorted.length))}] : [],
     xAxis: {
       type: 'category',
