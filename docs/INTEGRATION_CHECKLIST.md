@@ -36,7 +36,7 @@
 
 ## 4. 日历导入实测
 
-- [ ] Google Calendar 导入 ICS：事件落到正确星期与时间段；重复规则覆盖教学周。
+- [ ] Google Calendar 导入 ICS：事件落到正确星期与时间段；教学周全覆盖（逐周事件或 RRULE 均可；当前实现为逐周 VEVENT，与 RRULE 功能等价，手机导入实测通过，见 ISS-008）。
 - [ ] Outlook/Apple Calendar 至少抽测一种：时区 Asia/Shanghai 不偏移；地点字段保留 room。
 - [ ] 无固定时间课程不生成错误全天事件；只在说明或前端列表中提示。
 
