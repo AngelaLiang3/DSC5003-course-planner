@@ -164,7 +164,6 @@ function renderWeek() {
   const monday = new Date(date + 'T00:00:00Z');
   monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
   let dateString = isoDate(monday);
-  const extras = [];
   for (const [index, day] of days.entries()) {
     const current = new Date(monday);
     current.setUTCDate(current.getUTCDate() + index);
@@ -176,7 +175,6 @@ function renderWeek() {
       (!slot.end_date || slot.end_date >= dateString)).map(slot => ({section, slot})));
     events.sort((a, b) => a.slot.start_time.localeCompare(b.slot.start_time));
     for (const {section, slot} of events) {
-      if (slot.meeting_type === 'AIMS extra') extras.push({section, slot, date: dateString});
       const conflict = events.some(other => other.section.section_id !== section.section_id &&
         slot.start_time < other.slot.end_time && other.slot.start_time < slot.end_time);
       const event = el('div', undefined, conflict ? 'event conflict' : 'event');
@@ -187,17 +185,38 @@ function renderWeek() {
     schedule.append(column);
   }
   $('week-range').textContent = isoDate(monday) + ' 至 ' + dateString + ' · 香港时间';
+  // 方案内所有 AIMS extra（调课/补课）记录常驻提示，不随查看周变化。
+  const extras = state.selected.flatMap(section => section.time_slots
+    .filter(slot => slot.meeting_type === 'AIMS extra')
+    .map(slot => ({section, slot})));
   if (extras.length) {
     const notice = $('extra-notice');
-    notice.replaceChildren(...extras.map(({section, slot, date}) => {
+    notice.replaceChildren(...extras.map(({section, slot}) => {
       const rooms = (slot.locations ?? []).map(item => item.location).filter(Boolean);
+      const occurrences = extraOccurrences(slot).map(item => item.slice(5)).join('、');
+      const when = occurrences ? `于 ${occurrences}` : `于 ${(slot.start_date ?? '').slice(5)} 至 ${(slot.end_date ?? '').slice(5)}`;
       return el('span', `调课/补课：${section.course_code} ${section.section_code} `
-        + `于 ${date.slice(5)}（周${days[slot.day_of_week - 1]}）`
+        + `${when}（周${days[slot.day_of_week - 1]}）`
         + ` ${slot.start_time}–${slot.end_time}${rooms.length ? ' · ' + rooms.join(' / ') : ''}`
-        + '。该时段为 AIMS extra 记录，请与院系通知核对，必要时手动调整本周原有课程。');
+        + '。该时段为 AIMS extra 记录，请与院系通知核对，必要时手动调整对应周的原有课程。');
     }));
     notice.hidden = false;
   }
+}
+
+// AIMS extra 时段在日期范围内的全部实际上课日（每周一次）。
+function extraOccurrences(slot) {
+  const dates = [];
+  if (!slot.start_date || !slot.end_date) return dates;
+  const end = new Date(slot.end_date + 'T00:00:00Z');
+  const current = new Date(slot.start_date + 'T00:00:00Z');
+  const targetDay = slot.day_of_week % 7; // day_of_week 1=周一 … 7=周日，对齐 JS getUTCDay()
+  current.setUTCDate(current.getUTCDate() + (targetDay - current.getUTCDay() + 7) % 7);
+  while (current <= end) {
+    dates.push(isoDate(current));
+    current.setUTCDate(current.getUTCDate() + 7);
+  }
+  return dates;
 }
 
 function selectionChanges(current, reference) {
