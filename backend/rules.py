@@ -3,6 +3,10 @@ from datetime import date, datetime, time, timedelta, timezone
 from itertools import combinations, product
 
 
+# Provisional threshold for the course-planning demo, pending policy confirmation.
+CREDIT_LIMIT = 18
+
+
 def first_occurrence(start, weekday):
     return start + timedelta(days=(weekday - start.isoweekday()) % 7)
 
@@ -84,8 +88,14 @@ def summarize(db, selected):
             total += max(0, stop - max(start, end))
             end = max(end, stop)
         daily[day] = total
+    total = sum(by_category.values())
+    if total > CREDIT_LIMIT:
+        issues.append({
+            'kind': 'credit_limit',
+            'message': f'方案共 {total:g} 学分，可能超过单学期学分上限 {CREDIT_LIMIT}（须核实）',
+        })
     return {
-        'course_count': len(credits), 'credits': sum(by_category.values()),
+        'course_count': len(credits), 'credits': total,
         'credits_by_category': dict(by_category), 'scheduled_days': len(daily),
         'daily_minutes': daily, 'conflict_count': sum(x['kind'] == 'overlap' for x in issues),
         'issues': issues,

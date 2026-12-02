@@ -147,6 +147,26 @@ class PlannerTests(unittest.TestCase):
         no_dates = {**slot, 'start_date': None, 'end_date': None}
         self.assertIsNone(overlap_window(no_dates, no_dates)['start_date'])
 
+    def test_semester_credit_limit(self):
+        client = self.client()
+        p04_sections = [1, 3, 6, 7, 12, 14, 15, 17]
+        for label, section_ids, credits in (
+            ('P01', [1, 3, 6, 14], 12),
+            ('at limit', p04_sections[:6], 18),
+            ('P04', p04_sections, 24),
+        ):
+            with self.subTest(case=label):
+                status, result = self.request(client, '/api/plans/validate', 'POST', {
+                    'program_code': 'MSDS1', 'term_id': 1, 'section_ids': section_ids,
+                })
+                self.assertEqual(status, 200)
+                summary = result['summary']
+                self.assertEqual(summary['credits'], credits)
+                warnings = [issue for issue in summary['issues'] if issue['kind'] == 'credit_limit']
+                self.assertEqual(len(warnings), 1 if label == 'P04' else 0)
+                if label == 'P01':
+                    self.assertEqual(summary['issues'], [])
+
     def test_saved_plans_isolation_transactions_and_calendar(self):
         user = self.client('first', 'test-password')
         other = self.client('second', 'other-password')
