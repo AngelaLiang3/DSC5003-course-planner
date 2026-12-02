@@ -164,6 +164,7 @@ function renderWeek() {
   const monday = new Date(date + 'T00:00:00Z');
   monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
   let dateString = isoDate(monday);
+  const extras = [];
   for (const [index, day] of days.entries()) {
     const current = new Date(monday);
     current.setUTCDate(current.getUTCDate() + index);
@@ -175,6 +176,7 @@ function renderWeek() {
       (!slot.end_date || slot.end_date >= dateString)).map(slot => ({section, slot})));
     events.sort((a, b) => a.slot.start_time.localeCompare(b.slot.start_time));
     for (const {section, slot} of events) {
+      if (slot.meeting_type === 'AIMS extra') extras.push({section, slot, date: dateString});
       const conflict = events.some(other => other.section.section_id !== section.section_id &&
         slot.start_time < other.slot.end_time && other.slot.start_time < slot.end_time);
       const event = el('div', undefined, conflict ? 'event conflict' : 'event');
@@ -185,19 +187,12 @@ function renderWeek() {
     schedule.append(column);
   }
   $('week-range').textContent = isoDate(monday) + ' 至 ' + dateString + ' · 香港时间';
-  const extras = state.selected.flatMap(section => section.time_slots
-    .filter(slot => slot.meeting_type === 'AIMS extra' &&
-      (!slot.start_date || slot.start_date <= dateString) &&
-      (!slot.end_date || slot.end_date >= isoDate(monday)))
-    .map(slot => ({section, slot})));
   if (extras.length) {
     const notice = $('extra-notice');
-    notice.replaceChildren(...extras.map(({section, slot}) => {
+    notice.replaceChildren(...extras.map(({section, slot, date}) => {
       const rooms = (slot.locations ?? []).map(item => item.location).filter(Boolean);
-      const label = new Date(isoDate(monday));
-      label.setUTCDate(label.getUTCDate() + slot.day_of_week - 1);
       return el('span', `调课/补课：${section.course_code} ${section.section_code} `
-        + `于 ${label.toISOString().slice(5, 10)}（周${days[slot.day_of_week - 1]}）`
+        + `于 ${date.slice(5)}（周${days[slot.day_of_week - 1]}）`
         + ` ${slot.start_time}–${slot.end_time}${rooms.length ? ' · ' + rooms.join(' / ') : ''}`
         + '。该时段为 AIMS extra 记录，请与院系通知核对，必要时手动调整本周原有课程。');
     }));
