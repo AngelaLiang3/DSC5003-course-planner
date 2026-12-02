@@ -18,6 +18,7 @@ DSC5003 小组项目 - 阶段一模拟测试数据生成脚本（成员五交付
     python generate_mock_data.py
 """
 
+import hashlib
 import json
 import shutil
 import sqlite3
@@ -28,6 +29,7 @@ BASE_DIR = Path(__file__).resolve().parent
 # 成员一原始库默认放在同级 ../成员一交付/ 下；如已合并进仓库 database/ 目录，改这里即可
 CANDIDATES = [
     BASE_DIR / "DSC5003_Project_SemA_SemB.db",
+    BASE_DIR.parent / "DSC5003_Project_SemA_SemB.db",
     BASE_DIR.parent / "成员一交付" / "DSC5003_Project_SemA_SemB.db",
     BASE_DIR.parent / "database" / "DSC5003_Project_SemA_SemB.db",
 ]
@@ -40,12 +42,43 @@ SQL_OUT = BASE_DIR / "DSC5003_mock_data.sql"
 PROGRAM_ID = 1  # MSDS-2026/27，库内唯一项目
 
 # ---------------------------------------------------------------------------
+# 本地方案归属补丁（镜像仓库 database/migrations/0001_local_plans.sql，成员1已会签 app_user 口径）
+# 成员1 正式合并后，基线库自带 app_user / plan.owner_id / plan.term_id，本段自动跳过
+# ---------------------------------------------------------------------------
+SCHEMA_PATCH = """
+CREATE TABLE app_user (
+    user_id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_no    VARCHAR(20)  NOT NULL UNIQUE,
+    display_name  VARCHAR(100) NOT NULL,
+    password_hash TEXT         NOT NULL
+);
+ALTER TABLE plan ADD COLUMN owner_id INTEGER REFERENCES app_user(user_id) ON DELETE RESTRICT;
+ALTER TABLE plan ADD COLUMN term_id INTEGER REFERENCES academic_term(term_id);
+CREATE INDEX idx_plan_owner_term ON plan (owner_id, term_id);
+"""
+
+# 演示账号；口令哈希必须与 backend.server 的格式一致（salt_hex:scrypt_hex），
+# 否则 mock 库中 demo 账号无法登录（ISS-006）。密码同账号名，见 README 快速开始。
+def _demo_hash(student_no: str) -> str:
+    salt = hashlib.sha256(f"dsc5003-{student_no}".encode()).digest()[:16]
+    digest = hashlib.scrypt(student_no.encode("utf-8"), salt=salt, n=2**14, r=8, p=1).hex()
+    return salt.hex() + ":" + digest
+
+
+DEMO_USERS = [
+    (1, "demo001", "演示学生 A（稳妥派）", _demo_hash("demo001")),
+    (2, "demo002", "演示学生 B（压力测试）", _demo_hash("demo002")),
+    (3, "demo003", "演示学生 C（Sem B 规划）", _demo_hash("demo003")),
+]
+
+# ---------------------------------------------------------------------------
 # 模拟选课方案：8 个 plan，覆盖后端规则引擎需要的典型与边界场景
 # ---------------------------------------------------------------------------
 # selection_status 取值由表 CHECK 约束限定：selected（已选）/ candidate（备选）
 PLANS = [
     {
         "id": 1,
+        "owner": 1,  # 归属 app_user：P01–P03→demo001，P04–P05→demo002，P06–P08→demo003
         "name": "P01-稳妥核心路线（无冲突基准）",
         "notes": "Sem A 三门核心课，时间互不冲突，作为回归测试基准。含一条 candidate（备选）记录。",
         "created_at": "2026-11-15T10:00:00",
@@ -58,6 +91,7 @@ PLANS = [
     },
     {
         "id": 2,
+        "owner": 1,
         "name": "P02-时间冲突压力测试",
         "notes": "DSC5002 两个班次 + CS5285 CA2 均为周五 19:00-21:50，且同课双选，应触发冲突与重复选课警告。",
         "created_at": "2026-11-15T10:05:00",
@@ -69,6 +103,7 @@ PLANS = [
     },
     {
         "id": 3,
+        "owner": 1,
         "name": "P03-先修课缺失测试",
         "notes": "直接选 CS6290（先修 CS5285），方案内无 CS5285 记录，应触发先修课不满足警告。",
         "created_at": "2026-11-15T10:10:00",
@@ -79,6 +114,7 @@ PLANS = [
     },
     {
         "id": 4,
+        "owner": 2,
         "name": "P04-学分超限测试",
         "notes": "Sem A 8 门课共 24 学分，超过常见单学期上限，用于学分上限规则测试；时间刻意互不冲突，隔离变量。",
         "created_at": "2026-11-15T10:15:00",
@@ -95,6 +131,7 @@ PLANS = [
     },
     {
         "id": 5,
+        "owner": 2,
         "name": "P05-CP/TP学分去重测试",
         "notes": "Sem A 先修 CS5285 + Sem B CS6290 CP1(3学分)+TP1(0学分)。课程累计学分应为 3+3=6，不得把 TP1 计为独立课程。",
         "created_at": "2026-11-15T10:20:00",
@@ -106,6 +143,7 @@ PLANS = [
     },
     {
         "id": 6,
+        "owner": 3,
         "name": "P06-无固定Meeting课程测试",
         "notes": "DSC6002 D61 无固定 Meeting，time_slots 应为空数组且不参与冲突检测；搭配一门有固定时间的课验证混合场景。",
         "created_at": "2026-11-15T10:25:00",
@@ -116,6 +154,7 @@ PLANS = [
     },
     {
         "id": 7,
+        "owner": 3,
         "name": "P07-多方案对比A（Sem B）",
         "notes": "与 P08 覆盖相同课程的不同班次，供方案对比 API 测试。含一条 candidate（备选）记录。",
         "created_at": "2026-11-16T09:00:00",
@@ -129,6 +168,7 @@ PLANS = [
     },
     {
         "id": 8,
+        "owner": 3,
         "name": "P08-多方案对比B（Sem B）",
         "notes": "与 P07 同课不同班，供方案对比 API 测试。",
         "created_at": "2026-11-16T09:05:00",
@@ -156,16 +196,26 @@ DATA_ISSUES = [
 ]
 
 
-def resolve_section_id(cur, course_code, section_code):
+def resolve_section(cur, course_code, section_code):
     row = cur.execute(
-        """SELECT s.section_id FROM section s
+        """SELECT s.section_id, t.term_id FROM section s
            JOIN term_offering t ON s.offering_id = t.offering_id
            WHERE t.course_code = ? AND s.section_code = ?""",
         (course_code, section_code),
     ).fetchone()
     if row is None:
         raise ValueError(f"库中找不到班次 {course_code} {section_code}，成员一的库可能已更新")
-    return row[0]
+    return row[0], row[1]
+
+
+def resolve_section_id(cur, course_code, section_code):
+    return resolve_section(cur, course_code, section_code)[0]
+
+
+def plan_term_id(cur, plan):
+    terms = {resolve_section(cur, course_code, section_code)[1]
+             for course_code, section_code, status in plan["items"] if status == "selected"}
+    return terms.pop() if len(terms) == 1 else None
 
 
 def q(v):
@@ -181,6 +231,12 @@ def main():
     shutil.copy(SRC, DST)
     con = sqlite3.connect(DST)
     cur = con.cursor()
+
+    # 本地方案归属补丁：基线库未含 app_user 时应用
+    if not cur.execute("SELECT name FROM sqlite_master WHERE name='app_user'").fetchone():
+        cur.executescript(SCHEMA_PATCH)
+        print("已应用本地方案归属 Schema 补丁（app_user + plan.owner_id/term_id）")
+
     sql_lines = [
         "-- DSC5003 阶段一模拟测试数据（成员五交付，由 generate_mock_data.py 生成）",
         "-- 幂等：先清空本脚本负责的表，再重新写入",
@@ -189,18 +245,32 @@ def main():
         "DELETE FROM plan;",
         "DELETE FROM analysis_snapshot;",
         "DELETE FROM data_issue;",
+        "DELETE FROM app_user;",
         "",
     ]
+
+    # ---- app_user 演示账号 ----
+    for uid, sno, name, ph in DEMO_USERS:
+        cur.execute(
+            "INSERT INTO app_user(user_id, student_no, display_name, password_hash) VALUES (?,?,?,?)",
+            (uid, sno, name, ph),
+        )
+        sql_lines.append(
+            f"INSERT INTO app_user VALUES ({q(uid)}, {q(sno)}, {q(name)}, {q(ph)});"
+        )
+    sql_lines.append("")
 
     # ---- plan / plan_course ----
     for plan in PLANS:
         updated_at = plan["created_at"]
+        term_id = plan_term_id(cur, plan)
         cur.execute(
-            "INSERT INTO plan(plan_id, program_id, plan_name, notes, created_at, updated_at) VALUES (?,?,?,?,?,?)",
-            (plan["id"], PROGRAM_ID, plan["name"], plan["notes"], plan["created_at"], updated_at),
+            "INSERT INTO plan(plan_id, program_id, plan_name, notes, created_at, updated_at, owner_id, term_id) VALUES (?,?,?,?,?,?,?,?)",
+            (plan["id"], PROGRAM_ID, plan["name"], plan["notes"], plan["created_at"], updated_at, plan["owner"], term_id),
         )
         sql_lines.append(
-            f"INSERT INTO plan VALUES ({q(plan['id'])}, {q(PROGRAM_ID)}, {q(plan['name'])}, {q(plan['notes'])}, {q(plan['created_at'])}, {q(updated_at)});"
+            f"INSERT INTO plan(plan_id, program_id, plan_name, notes, created_at, updated_at, owner_id, term_id) VALUES "
+            f"({q(plan['id'])}, {q(PROGRAM_ID)}, {q(plan['name'])}, {q(plan['notes'])}, {q(plan['created_at'])}, {q(updated_at)}, {q(plan['owner'])}, {q(term_id)});"
         )
         for course_code, section_code, status in plan["items"]:
             sid = resolve_section_id(cur, course_code, section_code)
@@ -279,6 +349,7 @@ def main():
         "plan_course": sum(len(p["items"]) for p in PLANS),
         "analysis_snapshot": 3,
         "data_issue": 3,
+        "app_user": 3,
     }
     for table, expect in checks.items():
         actual = cur.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
