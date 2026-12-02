@@ -26,7 +26,7 @@
 GET /api/sections?academic_year=2026%2F2027&term=Semester%20B&course_code=CS6290
 ~~~
 
-班次的 time_slots 按星期、时间和日期范围分组，每组 locations 保留所有教室记录。没有固定时间时返回空数组。未知课程返回 404；已知课程在当前范围无班次时返回 200 和空数组。
+班次的 time_slots 按星期、时间和日期范围分组，每组 locations 保留所有教室记录，并带 meeting_type 字段（`AIMS regular` / `AIMS extra` / `AIMS timetable`）。meeting_type 为 `AIMS extra` 的时段是 AIMS 记录的调课/补课，仅存在于个别日期范围（如 DSC5003 C62 的 2026-09-23 周三），前端在对应周显示调课注解，日历导出为其 VEVENT 附加 DESCRIPTION 提醒核对。没有固定时间时返回空数组。未知课程返回 404；已知课程在当前范围无班次时返回 200 和空数组。
 
 ## 校验和保存方案
 

@@ -196,6 +196,24 @@ class PlannerTests(unittest.TestCase):
         self.request(user, '/api/session', 'DELETE')
         self.assertEqual(self.request(user, '/api/plans')[0], 401)
 
+    def test_calendar_aims_extra_notice(self):
+        user = self.client('first', 'test-password')
+        plan = {'program_code': 'MSDS1', 'term_id': 1, 'section_ids': [6], 'plan_name': 'P01'}
+        status, result = self.request(user, '/api/plans', 'POST', plan)
+        self.assertEqual(status, 201)
+        status, ics = self.request(user, f"/api/plans/{result['plan_id']}/calendar.ics")
+        self.assertEqual(status, 200)
+        self.assertIn('UID:{}-6-0-2026-09-23@dsc5003.local'.format(result['plan_id']).encode(), ics)
+        self.assertIn(b'DESCRIPTION:', ics)
+        self.assertIn('AIMS 调课/补课'.encode('utf-8'), ics)
+        self.assertTrue(all(len(line) <= 75 for line in ics.split(b'\r\n')))
+        regular_only = self.request(user, '/api/plans', 'POST',
+                                    {**plan, 'plan_name': 'SemB', 'term_id': 2, 'section_ids': [23]})
+        _, ics_plain = self.request(user, f"/api/plans/{regular_only[1]['plan_id']}/calendar.ics")
+        self.assertNotIn(b'DESCRIPTION:', ics_plain)
+        for created in (result['plan_id'], regular_only[1]['plan_id']):
+            self.assertEqual(self.request(user, f'/api/plans/{created}', 'DELETE')[0], 200)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -141,8 +141,13 @@ def calendar(plan_id, name, sections):
                     f'DTSTAMP:{stamp}', 'DTSTART:' + start_at.astimezone(timezone.utc).strftime(fmt),
                     'DTEND:' + end_at.astimezone(timezone.utc).strftime(fmt),
                     'SUMMARY:' + calendar_escape(title),
-                    'LOCATION:' + calendar_escape(' / '.join(rooms)), 'END:VEVENT',
+                    'LOCATION:' + calendar_escape(' / '.join(rooms)),
                 ])
+                if slot.get('meeting_type') == 'AIMS extra':
+                    lines.append('DESCRIPTION:' + calendar_escape(
+                        '该时段为 AIMS 调课/补课（extra）记录，请与院系通知核对；'
+                        '若属替代当周常规课，请手动删除本周对应常规事件。'))
+                lines.append('END:VEVENT')
                 day += timedelta(days=7)
     lines.append('END:VCALENDAR')
     return ('\r\n'.join(map(fold, lines)) + '\r\n').encode('utf-8')

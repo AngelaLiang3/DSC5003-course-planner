@@ -70,7 +70,7 @@ def catalog_rows(db, program_code, term_id, course_code=None):
                s.section_id, s.section_code, s.instructor, s.capacity, s.delivery_mode,
                d.crn, d.section_credits, d.access_note, a.access_status,
                m.meeting_id, m.day_of_week, m.start_time, m.end_time,
-               m.start_date, m.end_date, m.location
+               m.start_date, m.end_date, m.location, m.meeting_type
         FROM program AS p
         JOIN section_program_access AS a ON a.program_code = p.program_code
         JOIN section AS s ON s.section_id = a.section_id
@@ -108,7 +108,7 @@ def catalog(db, program_code, term_id, course_code=None):
         if row['meeting_id'] is None:
             continue
         timing = {key: row[key] for key in (
-            'day_of_week', 'start_time', 'end_time', 'start_date', 'end_date',
+            'day_of_week', 'start_time', 'end_time', 'start_date', 'end_date', 'meeting_type',
         )}
         key = (section_id, *timing.values())
         if key not in slots:

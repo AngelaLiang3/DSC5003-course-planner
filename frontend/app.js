@@ -146,6 +146,7 @@ function shiftWeek(days) {
 function renderWeek() {
   const schedule = $('schedule');
   schedule.replaceChildren();
+  $('extra-notice').hidden = true;
   const unscheduled = state.selected.filter(section => !section.time_slots.length);
   $('unscheduled-wrap').hidden = !unscheduled.length;
   $('unscheduled').replaceChildren(...unscheduled.map(section => {
@@ -184,6 +185,24 @@ function renderWeek() {
     schedule.append(column);
   }
   $('week-range').textContent = isoDate(monday) + ' 至 ' + dateString + ' · 香港时间';
+  const extras = state.selected.flatMap(section => section.time_slots
+    .filter(slot => slot.meeting_type === 'AIMS extra' &&
+      (!slot.start_date || slot.start_date <= dateString) &&
+      (!slot.end_date || slot.end_date >= isoDate(monday)))
+    .map(slot => ({section, slot})));
+  if (extras.length) {
+    const notice = $('extra-notice');
+    notice.replaceChildren(...extras.map(({section, slot}) => {
+      const rooms = (slot.locations ?? []).map(item => item.location).filter(Boolean);
+      const label = new Date(isoDate(monday));
+      label.setUTCDate(label.getUTCDate() + slot.day_of_week - 1);
+      return el('span', `调课/补课：${section.course_code} ${section.section_code} `
+        + `于 ${label.toISOString().slice(5, 10)}（周${days[slot.day_of_week - 1]}）`
+        + ` ${slot.start_time}–${slot.end_time}${rooms.length ? ' · ' + rooms.join(' / ') : ''}`
+        + '。该时段为 AIMS extra 记录，请与院系通知核对，必要时手动调整本周原有课程。');
+    }));
+    notice.hidden = false;
+  }
 }
 
 function selectionChanges(current, reference) {
@@ -526,7 +545,9 @@ attempt(async () => {
     const item = el('li');
     const link = el('a', source.source_name);
     if (/^https?:\/\//.test(source.source_url ?? '')) link.href = source.source_url;
-    item.append(link, document.createTextNode(' · ' + source.accessed_on + ' · ' + source.notes));
+    const isAims = /banweb\.cityu\.edu\.hk/.test(source.source_url ?? '');
+    const note = source.notes + (isAims ? '（AIMS 为登录态系统，深链可能失效，需校园网登录后访问）' : '');
+    item.append(link, document.createTextNode(' · ' + source.accessed_on + ' · ' + note));
     $('sources').append(item);
   }
   try {
