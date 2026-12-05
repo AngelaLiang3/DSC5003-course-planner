@@ -57,7 +57,7 @@ egression.db --port 8000`（首次用 `--create-user demo` 建演示账号）。
 
 ## 第二轮冒烟结论（2026-11-27，成员6）
 
-P03/P04/P05/P07/P08 全部 pass，无新增功能性 bug，成员2 无需修复。驱动方式同第一轮（匿名 `/api/plans/validate`），冒烟脚本为工作区 `qa_smoke_round2.py`（临时脚本，未入库）。
+P03/P04/P05/P07/P08 全部 pass，无新增功能性 bug，成员2 无需修复。驱动方式同第一轮（匿名 `/api/plans/validate`），冒烟脚本为 `tests/qa_smoke_round2.py`（12-05 已入库）。
 已知缺口不变：先修课仅提示须核实、无单学期学分上限警告、validate 单学期限制；新增登记 ISS-002（无方案对比端点，P2，待组内确认是否需要）。
 
 ## ICS 手机实测（2026-11-27，成员6）

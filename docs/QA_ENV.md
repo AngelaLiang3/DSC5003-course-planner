@@ -12,16 +12,16 @@
 | `baseline_clean_20261129.db` | 成员1 的 AIMS 基线快照 | 外键 0 违规，无用户数据、plan 为空（符合数据纪律） |
 | `mock_clean_20261129.db` | 成员5 口径 mock 库 | 外键 0 违规，demo001/002/003 三账号 + 8 方案 32 条；**2026-11-30 刷新**：demo 账号口令哈希对齐后端 scrypt 格式（ISS-006 修复，密码同账号名） |
 
-需要副本或重置支持，找成员6；重置脚本 `reset_qa_env.py` 也在成员6 工作区。
+需要副本或重置支持，找成员6；重置脚本已入库：`tests/reset_qa_env.py`。
 
 ## 2. 一键重置
 
-`reset_qa_env.py`（成员6 工作区根目录，仅用 Python 标准库）：
+`tests/reset_qa_env.py`（仅用 Python 标准库）：
 
 ```bash
-python reset_qa_env.py            # 执行重置
+python tests/reset_qa_env.py            # 执行重置
 python reset_qa_env.py --dry-run  # 只打印将执行的操作
-python reset_qa_env.py --snap DIR # 指定快照目录（默认最新 clean_*）
+python tests/reset_qa_env.py --snap DIR # 指定外部快照目录（干净快照不进 git，见第 1 节）
 ```
 
 重置内容：
