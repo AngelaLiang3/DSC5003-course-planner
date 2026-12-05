@@ -6,7 +6,7 @@
 ## 1. 每日开场（10 分钟）
 
 1. 确认成员4 在线（前端问题第一责任人）。
-2. 重置环境（或确认环境干净）：`python reset_qa_env.py`（脚本在成员6 工作区；重置前停后端）。
+2. 重置环境（或确认环境干净）：`python tests/reset_qa_env.py`（重置前停后端）。
 3. 启动联调服务：
    ```bash
    python -m backend.server --db database/mock/DSC5003_Project_SemA_SemB_mock.db --port 8123
@@ -58,6 +58,6 @@
 ## 6. 收尾（12/3 晚）
 
 - [ ] integration_issues.md 全部有结论或转入报告"已知限制"
-- [ ] 六位成员签核截图收齐
+- [x] 六位成员签核截图收齐（12-05 全部通过，含成员7 报告/视频签核；见 INTEGRATION_CHECKLIST 第 6 节）
 - [ ] 证据截图按 `INTEGRATION_CHECKLIST` 第 3 节归档
 - [ ] 12/4 develop 合回 main（PR 流程），合入即冻结

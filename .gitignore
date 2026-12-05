@@ -24,3 +24,7 @@ Thumbs.db
 
 # 本地运行实例（可写库、会话）
 instance/
+
+# ---------- QA 脚本临时产物 ----------
+tests/qa_ics/
+qa_backups/
